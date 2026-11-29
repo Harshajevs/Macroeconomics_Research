@@ -1,4 +1,4 @@
-"""Verify numerical evidence, required structure and portable report build."""
+"""Verify the compiled LaTeX source independently of the supplied release PDF."""
 from pathlib import Path
 import json,re
 import numpy as np
@@ -159,7 +159,7 @@ counttext=re.sub(r'\$[^$]*\$','',counttext)
 counttext=re.sub(r'\\[a-zA-Z]+(?:\[[^\]]*\])?',' ',counttext)
 counttext=re.sub(r'[{}&~\\]',' ',counttext)
 wordcount=len(words(counttext));check('Main text at least 3900 and strictly under 4000 words',3900<=wordcount<4000)
-reader=PdfReader(BASE/'HS455_Report.pdf');texts=[p.extract_text() for p in reader.pages]
+reader=PdfReader(BASE/'report.pdf');texts=[p.extract_text() for p in reader.pages]
 check('Complete PDF including cover is at most thirteen pages',len(texts)<=13)
 for phrase,page in [('We match Urban prices with Urban unemployment.',3),('A second transformation is seasonally adjusted',4),('The monthly share is 89.07',10),('5 Conclusion and policy implications',12)]:
  lines=[line.strip() for line in texts[page-1].splitlines() if line.strip()]
@@ -190,10 +190,10 @@ check('All ten references retain clickable source links',len(expected_uris)==10 
 reference_height=max(r[3] for r in uri_rects)-min(r[1] for r in uri_rects)+40
 check('References occupy less than half the text height',reference_height<(float(ref_page.mediabox.height)-2*.65*72)/2)
 
-result={'status':'PASS','checks_passed':len(checks),'main_text_words':wordcount,
+result={'scope':'Compiled report.tex only; not the separately supplied HS455_Report.pdf release','status':'PASS','checks_passed':len(checks),'main_text_words':wordcount,
 'word_count_scope':'Main narrative, headings, captions, source lines and table text, with each decimal number counted as one token; excludes equations, inline mathematics, plot-axis labels, references and appendices.',
 'main_pages':main_page_count,'total_pdf_pages':len(texts),'main_pdf_pages':[2,main_page_count+1],
 'references_pdf_page':ref+1,'references_height_upper_bound_points':reference_height,'appendix_pdf_pages':[next(i for i,s in enumerate(texts) if 'Regression details and inference checks' in s)+1,len(texts)],
 'figures':12,'plot_panels':20,'tables':10,'checks':checks}
-(BASE/'report_verification.json').write_text(json.dumps(result,indent=2))
+(BASE/'source_verification.json').write_text(json.dumps(result,indent=2))
 print(json.dumps({k:v for k,v in result.items() if k!='checks'},indent=2))

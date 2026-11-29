@@ -29,3 +29,5 @@ __pycache__/
 *.xdv
 report/report.pdf
 report/compile_stdout.txt
+
+report/source_verification.json
